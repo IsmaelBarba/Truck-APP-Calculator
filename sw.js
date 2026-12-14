@@ -1,5 +1,5 @@
 // Offline cache so the calculator works with no signal.
-const CACHE = 'loadcheck-v1';
+const CACHE = 'loadcheck-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', e => {

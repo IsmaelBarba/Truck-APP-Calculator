@@ -30,26 +30,35 @@
   .reset { background: none; border: 1px solid var(--line); color: var(--muted);
     border-radius: 8px; padding: 6px 10px; font-size: 14px; }
 
-  /* Verdict banner */
-  .verdict { border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
-    border: 2px solid var(--line); background: var(--card); position: sticky; top: 6px; z-index: 2; }
+  /* Result card */
+  .verdict { border-radius: 16px; padding: 16px; margin-bottom: 12px;
+    border: 2px solid var(--line); background: var(--card); }
   .verdict.good { border-color: var(--good); background: var(--good-bg); }
   .verdict.bad  { border-color: var(--bad);  background: var(--bad-bg); }
-  .verdict .flag { font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  .flag { font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 8px; }
   .verdict.good .flag { color: var(--good); }
   .verdict.bad  .flag { color: var(--bad); }
-  .verdict .why { color: var(--muted); font-size: 14px; margin-top: 2px; }
-  .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--muted); flex: none; }
+  .why { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); flex: none; }
   .good .dot { background: var(--good); } .bad .dot { background: var(--bad); }
 
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-  .stat { background: rgba(0,0,0,.25); border-radius: 10px; padding: 8px 10px; }
-  .stat .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
-  .stat .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat .v.neg { color: var(--bad); }
+  .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+    margin: 14px 0 12px; }
+  .hero .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+  .hero .big { font-size: 38px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .hero .side { text-align: right; }
+  .hero .mid { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .neg { color: var(--bad); }
+
+  .rows { border-top: 1px solid rgba(255,255,255,.08); padding-top: 6px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; }
+  .row .k { color: var(--muted); font-size: 14px; }
+  .row .k small { font-size: 12px; opacity: .8; }
+  .row .v { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
   section { background: var(--card); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
   section h2 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin: 2px 0 8px; }
+  section h2 span { text-transform: none; letter-spacing: 0; font-weight: 400; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .full { grid-column: 1 / -1; }
   label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
@@ -57,14 +66,30 @@
     border-radius: 10px; padding: 0 10px; }
   .in:focus-within { border-color: var(--accent); }
   .in .pre, .in .suf { color: var(--muted); font-size: 15px; }
+  .in .pre:empty, .in .suf:empty { display: none; }
   input, select { width: 100%; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--text);
     font: inherit; font-size: 18px; padding: 11px 4px; font-variant-numeric: tabular-nums; }
+  input::placeholder { color: #6b7381; }
   select { font-size: 16px; padding: 11px 0; }
   select option { background: var(--field); }
+
+  .seg { display: flex; background: var(--field); border: 1px solid var(--line); border-radius: 10px;
+    padding: 3px; margin-bottom: 8px; }
+  .seg button { flex: 1; background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px;
+    padding: 8px 4px; border-radius: 7px; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #14171c; font-weight: 700; }
+
   .check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); margin-top: 10px; }
   .check input { width: 20px; height: 20px; accent-color: var(--accent); }
+  [hidden] { display: none !important; }
 
-  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  details { background: var(--card); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+  summary { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px;
+    font-weight: 700; cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 18px; line-height: 1; }
+  details[open] summary::after { content: "−"; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-top: 8px; }
   td { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
   td:last-child { text-align: right; }
   tr:last-child td { border-bottom: 0; font-weight: 700; }
@@ -82,11 +107,23 @@
   <div class="verdict" id="verdict" aria-live="polite">
     <div class="flag"><span class="dot"></span><span id="flagText">Enter a load</span></div>
     <div class="why" id="whyText">Rate and loaded miles are needed.</div>
-    <div class="stats">
-      <div class="stat"><div class="k">Profit</div><div class="v" id="outProfit">–</div></div>
-      <div class="stat"><div class="k">Profit / mile</div><div class="v" id="outPpm">–</div></div>
-      <div class="stat"><div class="k">Rate / loaded mi</div><div class="v" id="outRpmLoaded">–</div></div>
-      <div class="stat"><div class="k">Rate / total mi</div><div class="v" id="outRpmAll">–</div></div>
+
+    <div class="hero">
+      <div>
+        <div class="k">Net profit</div>
+        <div class="big" id="outProfit">–</div>
+      </div>
+      <div class="side">
+        <div class="k">Per day <span id="daysNote"></span></div>
+        <div class="mid" id="outDaily">–</div>
+      </div>
+    </div>
+
+    <div class="rows">
+      <div class="row"><span class="k">Profit / mile</span><span class="v" id="outPpm">–</span></div>
+      <div class="row"><span class="k">Rate / mile <small>loaded only</small></span><span class="v" id="outRpmLoaded">–</span></div>
+      <div class="row"><span class="k">Rate / mile <small>with deadhead</small></span><span class="v" id="outRpmAll">–</span></div>
+      <div class="row"><span class="k">Break-even / mile <small>with deadhead</small></span><span class="v" id="outBreakEven">–</span></div>
     </div>
   </div>
 
@@ -105,15 +142,19 @@
         <label for="deadhead">Deadhead miles</label>
         <div class="in"><input id="deadhead" inputmode="decimal" placeholder="75"><span class="suf">mi</span></div>
       </div>
-      <div class="full">
+      <div>
         <label for="tolls">Tolls</label>
         <div class="in"><span class="pre">$</span><input id="tolls" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <div>
+        <label for="days">Days on load</label>
+        <div class="in"><input id="days" inputmode="decimal" placeholder="auto"><span class="suf">days</span></div>
       </div>
     </div>
   </section>
 
   <section>
-    <h2>My numbers <span class="muted" style="text-transform:none;letter-spacing:0">· saved on this phone</span></h2>
+    <h2>My numbers <span>· saved on this phone</span></h2>
     <div class="grid">
       <div>
         <label for="fuel">Fuel price</label>
@@ -123,49 +164,63 @@
         <label for="mpg">MPG</label>
         <div class="in"><input id="mpg" inputmode="decimal" placeholder="6.5"></div>
       </div>
+
       <div class="full">
-        <label for="driverPay">Driver pay</label>
-        <div class="in"><span class="pre">$</span><input id="driverPay" inputmode="decimal" placeholder="0.65"><span class="suf">/mi</span></div>
-        <label class="check"><input type="checkbox" id="payDeadhead" checked> Pay driver on deadhead miles too</label>
+        <label>Driver pay</label>
+        <div class="seg" role="group" aria-label="Driver pay type">
+          <button type="button" id="modeMile" aria-pressed="true">Per mile</button>
+          <button type="button" id="modePct" aria-pressed="false">% of revenue</button>
+        </div>
+        <div class="in" id="payMileBox"><span class="pre">$</span><input id="driverPay" inputmode="decimal" placeholder="0.65" aria-label="Driver pay per mile"><span class="suf">/mi</span></div>
+        <div class="in" id="payPctBox" hidden><input id="driverPct" inputmode="decimal" placeholder="25" aria-label="Driver pay percent of revenue"><span class="suf">%</span></div>
+        <label class="check" id="payDeadheadRow"><input type="checkbox" id="payDeadhead" checked> Pay driver on deadhead miles too</label>
       </div>
+
       <div>
         <label for="minType">My minimum is</label>
         <div class="in"><select id="minType">
           <option value="ppm">Profit / mile</option>
-          <option value="rpm">Rate / total mile</option>
-          <option value="profit">Total profit</option>
+          <option value="rpm">Rate / mile (w/ deadhead)</option>
+          <option value="profit">Net profit</option>
+          <option value="daily">Profit per day</option>
         </select></div>
       </div>
       <div>
         <label for="minVal">Minimum</label>
         <div class="in"><span class="pre">$</span><input id="minVal" inputmode="decimal" placeholder="0.50"></div>
       </div>
+      <div class="full">
+        <label for="milesPerDay">Miles per day (used when days are left on auto)</label>
+        <div class="in"><input id="milesPerDay" inputmode="decimal" placeholder="500"><span class="suf">mi/day</span></div>
+      </div>
     </div>
   </section>
 
-  <section>
-    <h2>Breakdown</h2>
+  <details>
+    <summary>Cost breakdown</summary>
     <table>
       <tr><td>Rate</td><td id="bRate">–</td></tr>
       <tr><td>Fuel <span class="muted" id="bGal"></span></td><td id="bFuel">–</td></tr>
-      <tr><td>Driver pay <span class="muted" id="bPayMi"></span></td><td id="bDriver">–</td></tr>
+      <tr><td>Driver pay <span class="muted" id="bPayNote"></span></td><td id="bDriver">–</td></tr>
       <tr><td>Tolls</td><td id="bTolls">–</td></tr>
-      <tr><td>Profit <span class="muted" id="bMiles"></span></td><td id="bProfit">–</td></tr>
+      <tr><td>Net profit <span class="muted" id="bMiles"></span></td><td id="bProfit">–</td></tr>
     </table>
-  </section>
+  </details>
 
-  <footer>Profit = rate − fuel − driver pay − tolls. Fuel is figured on loaded + deadhead miles. Does not include truck payment, insurance or maintenance.</footer>
+  <footer>Net profit = rate − fuel − driver pay − tolls. Fuel is figured on loaded + deadhead miles. Truck payment, insurance and maintenance are not included.</footer>
 </main>
 
 <script>
 (function () {
   const $ = id => document.getElementById(id);
-  const LOAD = ['rate', 'loaded', 'deadhead', 'tolls'];
-  const MINE = ['fuel', 'mpg', 'driverPay', 'minVal'];
+  const LOAD = ['rate', 'loaded', 'deadhead', 'tolls', 'days'];
+  const MINE = ['fuel', 'mpg', 'driverPay', 'driverPct', 'minVal', 'milesPerDay', 'minType'];
   const STORE = 'loadcheck.v1';
+  const DEFAULT_MPD = 500;
+  let payMode = 'mile';
 
   const num = id => {
-    const v = parseFloat(String($(id).value).replace(/[$,\s]/g, ''));
+    const v = parseFloat(String($(id).value).replace(/[$,%\s]/g, ''));
     return Number.isFinite(v) ? v : NaN;
   };
   const money = (v, d = 0) => (v < 0 ? '−$' : '$') +
@@ -173,17 +228,31 @@
   const perMile = v => money(v, 2);
 
   function save() {
-    const data = {};
-    [...LOAD, ...MINE, 'minType'].forEach(id => data[id] = $(id).value);
-    data.payDeadhead = $('payDeadhead').checked;
+    const data = { payMode, payDeadhead: $('payDeadhead').checked };
+    [...LOAD, ...MINE].forEach(id => data[id] = $(id).value);
     try { localStorage.setItem(STORE, JSON.stringify(data)); } catch (e) {}
   }
   function load() {
     let data = null;
     try { data = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
     if (!data) return;
-    [...LOAD, ...MINE, 'minType'].forEach(id => { if (data[id] != null) $(id).value = data[id]; });
+    [...LOAD, ...MINE].forEach(id => { if (data[id] != null) $(id).value = data[id]; });
     if (typeof data.payDeadhead === 'boolean') $('payDeadhead').checked = data.payDeadhead;
+    if (data.payMode === 'pct') payMode = 'pct';
+  }
+
+  function showPayMode() {
+    const pct = payMode === 'pct';
+    $('modeMile').setAttribute('aria-pressed', String(!pct));
+    $('modePct').setAttribute('aria-pressed', String(pct));
+    $('payMileBox').hidden = pct;
+    $('payPctBox').hidden = !pct;
+    $('payDeadheadRow').hidden = pct;
+  }
+
+  function showMinUnit() {
+    const t = $('minType').value;
+    $('minVal').placeholder = { ppm: '0.50', rpm: '2.50', profit: '800', daily: '400' }[t];
   }
 
   function setVerdict(state, flag, why) {
@@ -192,75 +261,121 @@
     $('whyText').textContent = why;
   }
 
+  function setVal(id, text, negative) {
+    $(id).textContent = text;
+    $(id).classList.toggle('neg', !!negative);
+  }
+
   function calc() {
     const rate = num('rate'), loaded = num('loaded');
     const deadhead = num('deadhead') || 0, tolls = num('tolls') || 0;
-    const fuel = num('fuel'), mpg = num('mpg'), pay = num('driverPay') || 0;
+    const fuel = num('fuel'), mpg = num('mpg');
     const minVal = num('minVal'), minType = $('minType').value;
 
-    const ids = ['outProfit', 'outPpm', 'outRpmLoaded', 'outRpmAll', 'bRate', 'bFuel', 'bDriver', 'bTolls', 'bProfit'];
+    const outs = ['outProfit', 'outDaily', 'outPpm', 'outRpmLoaded', 'outRpmAll', 'outBreakEven',
+                  'bRate', 'bFuel', 'bDriver', 'bTolls', 'bProfit'];
     if (!(rate > 0) || !(loaded > 0)) {
-      ids.forEach(id => { $(id).textContent = '–'; $(id).classList.remove('neg'); });
-      ['bGal', 'bPayMi', 'bMiles'].forEach(id => $(id).textContent = '');
+      outs.forEach(id => setVal(id, '–'));
+      ['bGal', 'bPayNote', 'bMiles', 'daysNote'].forEach(id => $(id).textContent = '');
+      $('days').placeholder = 'auto';
       setVerdict('', 'Enter a load', 'Rate and loaded miles are needed.');
       return;
     }
 
     const total = loaded + deadhead;
+
+    // Fuel
     const haveFuel = fuel > 0 && mpg > 0;
     const gallons = haveFuel ? total / mpg : 0;
     const fuelCost = haveFuel ? gallons * fuel : 0;
-    const paidMiles = $('payDeadhead').checked ? total : loaded;
-    const driverCost = paidMiles * pay;
+
+    // Driver pay: either per mile (fixed for the trip) or a share of the rate
+    let driverCost, pctShare = 0, payNote = '';
+    if (payMode === 'pct') {
+      pctShare = Math.min(Math.max(num('driverPct') || 0, 0), 99.9) / 100;
+      driverCost = rate * pctShare;
+      payNote = pctShare ? `(${+(pctShare * 100).toFixed(1)}% of rate)` : '';
+    } else {
+      const pay = num('driverPay') || 0;
+      const paidMiles = $('payDeadhead').checked ? total : loaded;
+      driverCost = paidMiles * pay;
+      payNote = pay ? `(${paidMiles.toLocaleString('en-US')} mi)` : '';
+    }
+
+    // Costs that don't change with the rate vs. the share that does
+    const fixedCosts = fuelCost + tolls + (payMode === 'pct' ? 0 : driverCost);
+    const keep = 1 - pctShare;               // share of each rate dollar left after % pay
+    const rateFor = profitTarget => (fixedCosts + profitTarget) / keep;
+
     const profit = rate - fuelCost - driverCost - tolls;
-    const ppm = profit / total, rpmLoaded = rate / loaded, rpmAll = rate / total;
+    const ppm = profit / total;
+    const rpmLoaded = rate / loaded, rpmAll = rate / total;
+    const breakEven = rateFor(0) / total;
 
-    $('outProfit').textContent = money(profit);
-    $('outPpm').textContent = perMile(ppm);
-    $('outRpmLoaded').textContent = perMile(rpmLoaded);
-    $('outRpmAll').textContent = perMile(rpmAll);
-    $('outProfit').classList.toggle('neg', profit < 0);
-    $('outPpm').classList.toggle('neg', ppm < 0);
+    // Days: typed, or estimated from miles per day
+    const mpd = num('milesPerDay') > 0 ? num('milesPerDay') : DEFAULT_MPD;
+    const estDays = Math.max(1, Math.ceil(total / mpd * 2) / 2);
+    const typedDays = num('days');
+    const days = typedDays > 0 ? typedDays : estDays;
+    $('days').placeholder = `auto ${estDays}`;
+    $('daysNote').textContent = typedDays > 0 ? `· ${days} d` : `· est. ${days} d`;
+    const daily = profit / days;
 
-    $('bRate').textContent = money(rate, 2);
-    $('bFuel').textContent = haveFuel ? '−' + money(fuelCost, 2) : 'add fuel & MPG';
+    setVal('outProfit', money(profit), profit < 0);
+    setVal('outDaily', money(daily), daily < 0);
+    setVal('outPpm', perMile(ppm), ppm < 0);
+    setVal('outRpmLoaded', perMile(rpmLoaded));
+    setVal('outRpmAll', perMile(rpmAll), rpmAll < breakEven);
+    setVal('outBreakEven', perMile(breakEven));
+
+    setVal('bRate', money(rate, 2));
+    setVal('bFuel', haveFuel ? '−' + money(fuelCost, 2) : 'add fuel & MPG');
     $('bGal').textContent = haveFuel ? `(${gallons.toFixed(1)} gal)` : '';
-    $('bDriver').textContent = '−' + money(driverCost, 2);
-    $('bPayMi').textContent = pay > 0 ? `(${paidMiles.toLocaleString('en-US')} mi)` : '';
-    $('bTolls').textContent = '−' + money(tolls, 2);
-    $('bProfit').textContent = money(profit, 2);
+    setVal('bDriver', '−' + money(driverCost, 2));
+    $('bPayNote').textContent = payNote;
+    setVal('bTolls', '−' + money(tolls, 2));
+    setVal('bProfit', money(profit, 2), profit < 0);
     $('bMiles').textContent = `(${total.toLocaleString('en-US')} total mi)`;
 
     if (!Number.isFinite(minVal)) {
       setVerdict(profit < 0 ? 'bad' : '', profit < 0 ? 'Losing money' : 'Set your minimum',
-        profit < 0 ? 'This load costs more than it pays.' : 'Add a minimum below to get a red/green flag.');
+        profit < 0 ? `Below break-even. Need at least ${money(Math.ceil(rateFor(0)))}.`
+                   : 'Add a minimum under My numbers to get a red/green flag.');
       return;
     }
-    const actual = { ppm, rpm: rpmAll, profit }[minType];
-    const label = { ppm: 'profit/mile', rpm: 'rate/total mile', profit: 'profit' }[minType];
-    const fmt = minType === 'profit' ? v => money(v) : perMile;
+
+    const actual = { ppm, rpm: rpmAll, profit, daily }[minType];
+    const label = { ppm: 'profit/mile', rpm: 'rate/mile', profit: 'net profit', daily: 'per day' }[minType];
+    const fmt = (minType === 'profit' || minType === 'daily') ? v => money(v) : perMile;
     const gap = actual - minVal;
+
     if (gap >= 0) {
-      setVerdict('good', 'Worth it', `${fmt(actual)} ${label} — ${fmt(gap)} above your ${fmt(minVal)} minimum.`);
+      setVerdict('good', 'Worth it', `${fmt(actual)} ${label}, ${fmt(gap)} above your ${fmt(minVal)} minimum.`);
     } else {
-      // Rate needed to hit the minimum
-      const costs = fuelCost + driverCost + tolls;
-      const need = minType === 'ppm' ? costs + minVal * total
-                 : minType === 'rpm' ? minVal * total
-                 : costs + minVal;
+      const need = minType === 'ppm'    ? rateFor(minVal * total)
+                 : minType === 'rpm'    ? minVal * total
+                 : minType === 'profit' ? rateFor(minVal)
+                 :                        rateFor(minVal * days);
       setVerdict('bad', 'Under your minimum',
         `${fmt(actual)} ${label} vs ${fmt(minVal)} minimum. Counter at ${money(Math.ceil(need))} or more.`);
     }
   }
 
+  function update() { calc(); save(); }
+
   load();
+  showPayMode();
+  showMinUnit();
   document.querySelectorAll('input, select').forEach(el => {
-    el.addEventListener('input', () => { calc(); save(); });
-    el.addEventListener('change', () => { calc(); save(); });
+    el.addEventListener('input', update);
+    el.addEventListener('change', update);
   });
+  $('minType').addEventListener('change', showMinUnit);
+  $('modeMile').addEventListener('click', () => { payMode = 'mile'; showPayMode(); update(); });
+  $('modePct').addEventListener('click', () => { payMode = 'pct'; showPayMode(); update(); });
   $('clearLoad').addEventListener('click', () => {
     LOAD.forEach(id => $(id).value = '');
-    calc(); save(); $('rate').focus();
+    update(); $('rate').focus();
   });
   calc();
 

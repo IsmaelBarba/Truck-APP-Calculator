@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14171c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Load Check">
+<title>Load Check</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root {
+    --bg: #14171c; --card: #1d2129; --field: #262b35; --line: #333a46;
+    --text: #eef1f5; --muted: #98a1b0;
+    --good: #22c55e; --good-bg: #0f2a1a; --bad: #ef4444; --bad-bg: #2e1414;
+    --accent: #f5a524;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-text-size-adjust: 100%; }
+  main { max-width: 480px; margin: 0 auto;
+    padding: calc(12px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)); }
+  header { display: flex; align-items: center; justify-content: space-between; margin: 4px 2px 12px; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+  h1 span { color: var(--accent); }
+  .reset { background: none; border: 1px solid var(--line); color: var(--muted);
+    border-radius: 8px; padding: 6px 10px; font-size: 14px; }
+
+  /* Verdict banner */
+  .verdict { border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
+    border: 2px solid var(--line); background: var(--card); position: sticky; top: 6px; z-index: 2; }
+  .verdict.good { border-color: var(--good); background: var(--good-bg); }
+  .verdict.bad  { border-color: var(--bad);  background: var(--bad-bg); }
+  .verdict .flag { font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  .verdict.good .flag { color: var(--good); }
+  .verdict.bad  .flag { color: var(--bad); }
+  .verdict .why { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--muted); flex: none; }
+  .good .dot { background: var(--good); } .bad .dot { background: var(--bad); }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .stat { background: rgba(0,0,0,.25); border-radius: 10px; padding: 8px 10px; }
+  .stat .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+  .stat .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .v.neg { color: var(--bad); }
+
+  section { background: var(--card); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+  section h2 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin: 2px 0 8px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .full { grid-column: 1 / -1; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .in { display: flex; align-items: center; background: var(--field); border: 1px solid var(--line);
+    border-radius: 10px; padding: 0 10px; }
+  .in:focus-within { border-color: var(--accent); }
+  .in .pre, .in .suf { color: var(--muted); font-size: 15px; }
+  input, select { width: 100%; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--text);
+    font: inherit; font-size: 18px; padding: 11px 4px; font-variant-numeric: tabular-nums; }
+  select { font-size: 16px; padding: 11px 0; }
+  select option { background: var(--field); }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .check input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  td:last-child { text-align: right; }
+  tr:last-child td { border-bottom: 0; font-weight: 700; }
+  .muted { color: var(--muted); }
+  footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Load<span>Check</span></h1>
+    <button class="reset" id="clearLoad" type="button">New load</button>
+  </header>
+
+  <div class="verdict" id="verdict" aria-live="polite">
+    <div class="flag"><span class="dot"></span><span id="flagText">Enter a load</span></div>
+    <div class="why" id="whyText">Rate and loaded miles are needed.</div>
+    <div class="stats">
+      <div class="stat"><div class="k">Profit</div><div class="v" id="outProfit">–</div></div>
+      <div class="stat"><div class="k">Profit / mile</div><div class="v" id="outPpm">–</div></div>
+      <div class="stat"><div class="k">Rate / loaded mi</div><div class="v" id="outRpmLoaded">–</div></div>
+      <div class="stat"><div class="k">Rate / total mi</div><div class="v" id="outRpmAll">–</div></div>
+    </div>
+  </div>
+
+  <section>
+    <h2>This load</h2>
+    <div class="grid">
+      <div class="full">
+        <label for="rate">Rate (total pay for the load)</label>
+        <div class="in"><span class="pre">$</span><input id="rate" inputmode="decimal" placeholder="2500"></div>
+      </div>
+      <div>
+        <label for="loaded">Loaded miles</label>
+        <div class="in"><input id="loaded" inputmode="decimal" placeholder="900"><span class="suf">mi</span></div>
+      </div>
+      <div>
+        <label for="deadhead">Deadhead miles</label>
+        <div class="in"><input id="deadhead" inputmode="decimal" placeholder="75"><span class="suf">mi</span></div>
+      </div>
+      <div class="full">
+        <label for="tolls">Tolls</label>
+        <div class="in"><span class="pre">$</span><input id="tolls" inputmode="decimal" placeholder="0"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>My numbers <span class="muted" style="text-transform:none;letter-spacing:0">· saved on this phone</span></h2>
+    <div class="grid">
+      <div>
+        <label for="fuel">Fuel price</label>
+        <div class="in"><span class="pre">$</span><input id="fuel" inputmode="decimal" placeholder="3.80"><span class="suf">/gal</span></div>
+      </div>
+      <div>
+        <label for="mpg">MPG</label>
+        <div class="in"><input id="mpg" inputmode="decimal" placeholder="6.5"></div>
+      </div>
+      <div class="full">
+        <label for="driverPay">Driver pay</label>
+        <div class="in"><span class="pre">$</span><input id="driverPay" inputmode="decimal" placeholder="0.65"><span class="suf">/mi</span></div>
+        <label class="check"><input type="checkbox" id="payDeadhead" checked> Pay driver on deadhead miles too</label>
+      </div>
+      <div>
+        <label for="minType">My minimum is</label>
+        <div class="in"><select id="minType">
+          <option value="ppm">Profit / mile</option>
+          <option value="rpm">Rate / total mile</option>
+          <option value="profit">Total profit</option>
+        </select></div>
+      </div>
+      <div>
+        <label for="minVal">Minimum</label>
+        <div class="in"><span class="pre">$</span><input id="minVal" inputmode="decimal" placeholder="0.50"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Breakdown</h2>
+    <table>
+      <tr><td>Rate</td><td id="bRate">–</td></tr>
+      <tr><td>Fuel <span class="muted" id="bGal"></span></td><td id="bFuel">–</td></tr>
+      <tr><td>Driver pay <span class="muted" id="bPayMi"></span></td><td id="bDriver">–</td></tr>
+      <tr><td>Tolls</td><td id="bTolls">–</td></tr>
+      <tr><td>Profit <span class="muted" id="bMiles"></span></td><td id="bProfit">–</td></tr>
+    </table>
+  </section>
+
+  <footer>Profit = rate − fuel − driver pay − tolls. Fuel is figured on loaded + deadhead miles. Does not include truck payment, insurance or maintenance.</footer>
+</main>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const LOAD = ['rate', 'loaded', 'deadhead', 'tolls'];
+  const MINE = ['fuel', 'mpg', 'driverPay', 'minVal'];
+  const STORE = 'loadcheck.v1';
+
+  const num = id => {
+    const v = parseFloat(String($(id).value).replace(/[$,\s]/g, ''));
+    return Number.isFinite(v) ? v : NaN;
+  };
+  const money = (v, d = 0) => (v < 0 ? '−$' : '$') +
+    Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const perMile = v => money(v, 2);
+
+  function save() {
+    const data = {};
+    [...LOAD, ...MINE, 'minType'].forEach(id => data[id] = $(id).value);
+    data.payDeadhead = $('payDeadhead').checked;
+    try { localStorage.setItem(STORE, JSON.stringify(data)); } catch (e) {}
+  }
+  function load() {
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
+    if (!data) return;
+    [...LOAD, ...MINE, 'minType'].forEach(id => { if (data[id] != null) $(id).value = data[id]; });
+    if (typeof data.payDeadhead === 'boolean') $('payDeadhead').checked = data.payDeadhead;
+  }
+
+  function setVerdict(state, flag, why) {
+    $('verdict').className = 'verdict' + (state ? ' ' + state : '');
+    $('flagText').textContent = flag;
+    $('whyText').textContent = why;
+  }
+
+  function calc() {
+    const rate = num('rate'), loaded = num('loaded');
+    const deadhead = num('deadhead') || 0, tolls = num('tolls') || 0;
+    const fuel = num('fuel'), mpg = num('mpg'), pay = num('driverPay') || 0;
+    const minVal = num('minVal'), minType = $('minType').value;
+
+    const ids = ['outProfit', 'outPpm', 'outRpmLoaded', 'outRpmAll', 'bRate', 'bFuel', 'bDriver', 'bTolls', 'bProfit'];
+    if (!(rate > 0) || !(loaded > 0)) {
+      ids.forEach(id => { $(id).textContent = '–'; $(id).classList.remove('neg'); });
+      ['bGal', 'bPayMi', 'bMiles'].forEach(id => $(id).textContent = '');
+      setVerdict('', 'Enter a load', 'Rate and loaded miles are needed.');
+      return;
+    }
+
+    const total = loaded + deadhead;
+    const haveFuel = fuel > 0 && mpg > 0;
+    const gallons = haveFuel ? total / mpg : 0;
+    const fuelCost = haveFuel ? gallons * fuel : 0;
+    const paidMiles = $('payDeadhead').checked ? total : loaded;
+    const driverCost = paidMiles * pay;
+    const profit = rate - fuelCost - driverCost - tolls;
+    const ppm = profit / total, rpmLoaded = rate / loaded, rpmAll = rate / total;
+
+    $('outProfit').textContent = money(profit);
+    $('outPpm').textContent = perMile(ppm);
+    $('outRpmLoaded').textContent = perMile(rpmLoaded);
+    $('outRpmAll').textContent = perMile(rpmAll);
+    $('outProfit').classList.toggle('neg', profit < 0);
+    $('outPpm').classList.toggle('neg', ppm < 0);
+
+    $('bRate').textContent = money(rate, 2);
+    $('bFuel').textContent = haveFuel ? '−' + money(fuelCost, 2) : 'add fuel & MPG';
+    $('bGal').textContent = haveFuel ? `(${gallons.toFixed(1)} gal)` : '';
+    $('bDriver').textContent = '−' + money(driverCost, 2);
+    $('bPayMi').textContent = pay > 0 ? `(${paidMiles.toLocaleString('en-US')} mi)` : '';
+    $('bTolls').textContent = '−' + money(tolls, 2);
+    $('bProfit').textContent = money(profit, 2);
+    $('bMiles').textContent = `(${total.toLocaleString('en-US')} total mi)`;
+
+    if (!Number.isFinite(minVal)) {
+      setVerdict(profit < 0 ? 'bad' : '', profit < 0 ? 'Losing money' : 'Set your minimum',
+        profit < 0 ? 'This load costs more than it pays.' : 'Add a minimum below to get a red/green flag.');
+      return;
+    }
+    const actual = { ppm, rpm: rpmAll, profit }[minType];
+    const label = { ppm: 'profit/mile', rpm: 'rate/total mile', profit: 'profit' }[minType];
+    const fmt = minType === 'profit' ? v => money(v) : perMile;
+    const gap = actual - minVal;
+    if (gap >= 0) {
+      setVerdict('good', 'Worth it', `${fmt(actual)} ${label} — ${fmt(gap)} above your ${fmt(minVal)} minimum.`);
+    } else {
+      // Rate needed to hit the minimum
+      const costs = fuelCost + driverCost + tolls;
+      const need = minType === 'ppm' ? costs + minVal * total
+                 : minType === 'rpm' ? minVal * total
+                 : costs + minVal;
+      setVerdict('bad', 'Under your minimum',
+        `${fmt(actual)} ${label} vs ${fmt(minVal)} minimum. Counter at ${money(Math.ceil(need))} or more.`);
+    }
+  }
+
+  load();
+  document.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('input', () => { calc(); save(); });
+    el.addEventListener('change', () => { calc(); save(); });
+  });
+  $('clearLoad').addEventListener('click', () => {
+    LOAD.forEach(id => $(id).value = '');
+    calc(); save(); $('rate').focus();
+  });
+  calc();
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>

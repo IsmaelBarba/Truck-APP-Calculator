@@ -1,0 +1,12 @@
+{
+  "name": "Load Check – Truck Load Calculator",
+  "short_name": "Load Check",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14171c",
+  "theme_color": "#14171c",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
